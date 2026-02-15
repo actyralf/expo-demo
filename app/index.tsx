@@ -1,25 +1,69 @@
 import { Card } from "@/components/Card";
-import { Button, Text, View } from "react-native";
+import { CountDisplay } from "@/components/CountDisplay";
+import { useState } from "react";
+import { Text, View } from "react-native";
+
+const initialMembers = [
+  {
+    name: "Paul",
+    isHighlighted: true,
+  },
+  {
+    name: "Ralf",
+    isHighlighted: false,
+  },
+  {
+    name: "Sonja",
+    isHighlighted: true,
+  },
+];
 
 export default function Index() {
-  const handleButtonPress = () => {
-    console.log("Hallo");
-  };
+  const [familyMembers, setFamilyMembers] = useState(initialMembers);
+  let count = 0;
+  for (const member of familyMembers) {
+    if (member.isHighlighted) {
+      count++;
+    }
+  }
+
+  function toggleHighlight(name: string) {
+    setFamilyMembers(
+      familyMembers.map((m) => {
+        return m.name === name
+          ? {
+              ...m,
+              isHighlighted: !m.isHighlighted,
+            }
+          : m;
+      }),
+    );
+  }
 
   return (
     <View
       style={{
         padding: 12,
+        gap: 6,
         flex: 1,
         justifyContent: "flex-start",
         alignItems: "center",
       }}
     >
       <Text>My first React Native App</Text>
-      <Button title="Hallo" onPress={handleButtonPress} />
-      <Card text="Paul" isHighlighted={true}></Card>
-      <Card text="Ralf"></Card>
-      <Card text="Sonja" isHighlighted={true}></Card>
+      <CountDisplay count={count} />
+      {familyMembers.map((member) => {
+        return (
+          <Card
+            key={member.name}
+            text={member.name}
+            isHighlighted={member.isHighlighted}
+            onToggle={() => {
+              toggleHighlight(member.name);
+            }}
+          ></Card>
+        );
+      })}
     </View>
   );
 }
